@@ -1,43 +1,25 @@
 # PulseSpec
 
-Lightweight, offline Android Task & System Monitor inspired by Windows Task Manager (`minSdk 24`, `targetSdk 35`).
+A calm, offline system monitor for Android built with pure Java and framework Views (`minSdk 24`, `targetSdk 35`, no Gradle/AndroidX/Compose).
 
 ## Download APK
-Direct download (~113 KB / 115,961 bytes, v2 & v3 signed, **NO `INTERNET` permission**):
+Direct download (~507 KB / 518,856 bytes, v2 & v3 signed, no `INTERNET` permission):
 
-- **[Download PulseSpec.apk (v1.1.0)](https://github.com/Muhammed-Afsal-T/PulseSpec/raw/refs/tags/v1.1.0/dist/PulseSpec.apk)**
-- **SHA-256:** `ffcc25d09c827306c800ba22a18e25e713625717bc309bb724beb246f71d8cf9`
+- **[Download PulseSpec.apk (v2.0.0)](https://github.com/Muhammed-Afsal-T/PulseSpec/raw/refs/tags/v2.0.0/dist/PulseSpec.apk)**
+- **SHA-256:** `f38fa1c20a9d9ca42e92eef443c69c22fd0cba6d0e7c63072bb85e179e38fa01`
 
-## Features (5-Tab Task Manager UI)
-1. **Performance (`Perf`):**
-   - 2×2 Task Manager live summary tiles (CPU, Memory, Network, Battery)
-   - 3-tier non-root CPU % engine (`/proc/stat` → capacity-weighted `cpufreq` clock scaling → app process fallback)
-   - Animated CPU & RAM arc gauges + 60s sparklines
-   - System overview (active cores, peak clock, launcher apps, own threads & open FDs, display resolution & Hz, uptime)
-   - Per-core live frequency grid (`PRIME` / `BIG` / `LITTLE`, ARM core decoding `Cortex-A53` → `C2-Ultra`)
-   - Memory & separate ZRAM/Swap breakdown, Disk/Storage (`/data` & System partition), SoC & GPU (`EGL14`) identity
-2. **Battery & mAh (`Battery`):**
-   - Remaining `mAh`, **Used since 100% (`mAh`)**, **Live Session Used / Charged (`mAh`)** with Reset button
-   - Design capacity (`sysfs` / `PowerProfile` / estimate), current full capacity & est. health %, cycle count (API 34+ / sysfs)
-   - Normalized instant & average current (`mA`), power (`W`), voltage (`mV`), temperature, health, power source, charging/discharging ETA, Power Saver state, and 60s live current sparkline
-3. **Network (`Network`):**
-   - Live Download (`↓`) / Upload (`↑`) speeds with `KB/s ↔ Mbps` toggle, peak rates & packets/sec
-   - Dual 60s auto-scaling sparklines
-   - Session RX/TX (+ Reset) and since-boot Total, Mobile, Wi-Fi/Other, Packets & PulseSpec UID data
-   - Transport (`Wi-Fi` / `Mobile` / `Ethernet` / `VPN`), link bandwidth, Wi-Fi link speed / frequency / standard (`Wi-Fi 4–7`), signal (`dBm`), interface, local IP(s), DNS, MTU
-4. **Apps (`Apps`):**
-   - Live own-process card (`PID`, `UID`, Java/Native heap, threads, open FDs, data)
-   - Smooth searchable `ListView` of launcher apps (via `<queries>`, no `QUERY_ALL_PACKAGES`), filter (`All`/`User`/`System`), sort (`Name`/`Size`/`Usage`/`Data`), tap row to **Open**, **App Info / Force Stop**, or **Copy Pkg**
-   - Optional `PACKAGE_USAGE_STATS` banner (user-granted in Settings) unlocks 24h foreground time, storage breakdown (app + data + cache), and 24h per-app network data
-5. **Device (`Device`):**
-   - Thermal status & headroom (API 30+), SoC sensor temp, battery temp, device/OS/security patch/kernel/display/uptime, storage summary, **Copy Full System Report**
+## What's in PulseSpec 2.0
+- **4-tab structure:** **Overview**, **Battery**, **Network**, and **Apps**, with **CPU**, **Memory**, **Storage**, **Device**, and **Settings** as focused detail screens.
+- **Calm precision design:** Geist typography (`Regular`, `Medium`, `SemiBold`, OFL license bundled in `assets/fonts/`), one accent color plus amber/red strictly for real warnings, 24dp rounded-stroke vector icons, and a minimal pulse-line adaptive launcher icon.
+- **Smooth live trace:** Plain ring-buffer history records while screens are hidden; only the visible screen updates. Respects the system animator scale.
+- **Honest readings:** Estimated CPU values are labeled and explained; app-only fallback reads "Not available"; battery ETA appears on the hero only when Android provides it; unavailable rows and dividers hide cleanly.
+- **Permissions:** `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` (normal), and optional `PACKAGE_USAGE_STATS` (Settings → Usage access). No `INTERNET` permission.
 
-Also includes instant **English / മലയാളം** toggle, **Dark / Light** theme, `0.5s` / `1s` / `2s` refresh rate, and built-in startup diagnostic error screen.
-
-## Permissions & Privacy
-- **NO `INTERNET` permission** — 100% offline, all data stays on your phone.
-- `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` (normal install-time permissions, no prompt).
-- `PACKAGE_USAGE_STATS` (optional special permission, only if you tap *Grant Usage Access* in the Apps tab).
+## Architecture
+- `theme/` — `AppTheme` reading `values/` and `values-night/` color tokens and caching Geist typefaces.
+- `ui/` — reusable `SectionGroup`, `RowItem`, `ExpandableSection`, `LiveTraceView`, `ThinMeterView`, `StackedMeterView`, `SegmentedControl`, `BottomSheet`, `NumberTween`, `UiFactory`, `SafeLog`.
+- `screen/` — `OverviewScreen`, `CpuDetailScreen`, `MemoryDetailScreen`, `StorageDetailScreen`, `DeviceDetailScreen`, `BatteryScreen`, `NetworkScreen`, `AppsScreen`, `SettingsScreen`.
+- Data layer — `SystemTelemetry`, `BatteryMonitor`, `NetworkMonitor`, `AppsMonitor`, `SoCDatabase`, `GpuDetector`, `TelemetryHistory`, `HardwareModels`.
 
 ## Build from Source
 ```bash
@@ -46,3 +28,6 @@ export JAVA_HOME=/path/to/jdk-21
 ./build.sh
 ```
 Output: `build/PulseSpec.apk`
+
+## Font License
+Bundled Geist fonts (`Geist-Regular.ttf`, `Geist-Medium.ttf`, `Geist-SemiBold.ttf`) are Copyright 2024 The Geist Project Authors under the SIL Open Font License 1.1 (`assets/fonts/OFL.txt`).

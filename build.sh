@@ -35,6 +35,8 @@ echo "==> Linking resources & generating R.java..."
     --java "${GEN_DIR}" \
     --min-sdk-version 24 \
     --target-sdk-version 35 \
+    -A "${PROJECT_DIR}/assets" \
+    -0 ttf \
     -o "${UNSIGNED_APK}" \
     "${RES_ZIP}"
 

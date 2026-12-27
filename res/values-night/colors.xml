@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch_bg">#FF0F1115</color>
+    <color name="color_bg">#FF0F1115</color>
+    <color name="color_surface">#FF181B21</color>
+    <color name="color_surface_raised">#FF20242C</color>
+    <color name="color_hairline">#FF2A2F39</color>
+    <color name="color_text_primary">#FFF2F4F8</color>
+    <color name="color_text_secondary">#FFA7AFBB</color>
+    <color name="color_text_tertiary">#FF8A93A1</color>
+    <color name="color_accent">#FF8AA4FF</color>
+    <color name="color_on_accent">#FF0F1115</color>
+    <color name="color_warning">#FFE9B44C</color>
+    <color name="color_critical">#FFF27A70</color>
+</resources>

@@ -52,7 +52,7 @@ import java.util.regex.Pattern;
  *   Tier 2: capacity-weighted cpufreq clock scaling across cores/policies (Android 8–16+)
  *   Tier 3: current app process CPU time fallback
  */
-final class SystemTelemetry {
+public final class SystemTelemetry {
 
     private static final String CPU_DIR = "/sys/devices/system/cpu";
     private static final String CPUFREQ_POLICY_DIR = "/sys/devices/system/cpu/cpufreq";
@@ -98,15 +98,15 @@ final class SystemTelemetry {
         this.appsMonitor = new AppsMonitor(this.context);
     }
 
-    void resetBatterySession() {
+    public void resetBatterySession() {
         batteryMonitor.resetSession();
     }
 
-    void resetNetworkSession() {
+    public void resetNetworkSession() {
         networkMonitor.resetSession();
     }
 
-    AppsMonitor getAppsMonitor() {
+    public AppsMonitor getAppsMonitor() {
         return appsMonitor;
     }
 
@@ -251,7 +251,7 @@ final class SystemTelemetry {
         } catch (Throwable t) {
             battery = new BatterySnapshot(-1, false, false, 0, 0, 0, "", Float.NaN, -1,
                 Float.NaN, Float.NaN, Float.NaN, -1f, "", -1f, -1f, -1f, false, -1f,
-                0f, 0f, -1, 0L, "", -1, -1L, false, -1f);
+                0f, 0f, -1, 0L, "", -1, -1L, false, false, -1f);
         }
         NetworkSnapshot network;
         try {
@@ -1087,7 +1087,7 @@ final class SystemTelemetry {
 
     // --- Shared formatting helpers ---
 
-    static String formatFreq(long kHz) {
+    public static String formatFreq(long kHz) {
         if (kHz <= 0) return "--";
         double mhz = kHz / 1000.0;
         if (mhz >= 1000.0) {
@@ -1096,7 +1096,7 @@ final class SystemTelemetry {
         return String.format(Locale.US, "%.0f MHz", mhz);
     }
 
-    static String formatBytes(long bytes) {
+    public static String formatBytes(long bytes) {
         if (bytes < 0) return "--";
         double gib = bytes / (1024.0 * 1024.0 * 1024.0);
         if (gib >= 1.0) {
@@ -1106,7 +1106,7 @@ final class SystemTelemetry {
         return String.format(Locale.US, "%.0f MB", mib);
     }
 
-    static String formatShortGb(long bytes) {
+    public static String formatShortGb(long bytes) {
         if (bytes < 0) return "--";
         double gib = bytes / (1024.0 * 1024.0 * 1024.0);
         if (gib >= 1.0) {
@@ -1116,7 +1116,7 @@ final class SystemTelemetry {
         return String.format(Locale.US, "%.0f MB", mib);
     }
 
-    static String estimatePhysicalRamTier(long usableBytes) {
+    public static String estimatePhysicalRamTier(long usableBytes) {
         double gib = usableBytes / (1024.0 * 1024.0 * 1024.0);
         int[] tiers = { 1, 2, 3, 4, 6, 8, 12, 16, 18, 24, 32 };
         for (int t : tiers) {
@@ -1125,7 +1125,7 @@ final class SystemTelemetry {
         return Math.round(gib) + " GB";
     }
 
-    static String formatUptime(long ms) {
+    public static String formatUptime(long ms) {
         long sec = Math.max(0L, ms / 1000L);
         long days = sec / 86400L;
         long hrs = (sec % 86400L) / 3600L;
@@ -1136,7 +1136,7 @@ final class SystemTelemetry {
         return String.format(Locale.US, "%dm %ds", mins, rem);
     }
 
-    static String formatDurationShort(long ms) {
+    public static String formatDurationShort(long ms) {
         if (ms < 0) return "--";
         long sec = ms / 1000L;
         long hrs = sec / 3600L;
@@ -1147,7 +1147,7 @@ final class SystemTelemetry {
         return String.format(Locale.US, "%ds", rem);
     }
 
-    static String formatDataBytes(long bytes) {
+    public static String formatDataBytes(long bytes) {
         if (bytes < 0) return "--";
         if (bytes >= 1024L * 1024L * 1024L) {
             return String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0));
@@ -1161,14 +1161,14 @@ final class SystemTelemetry {
         return bytes + " B";
     }
 
-    static String formatMah(float mah) {
+    public static String formatMah(float mah) {
         if (mah < 0f || Float.isNaN(mah)) return "--";
         if (mah >= 100f) return String.format(Locale.US, "%.0f mAh", mah);
         if (mah >= 10f) return String.format(Locale.US, "%.1f mAh", mah);
         return String.format(Locale.US, "%.2f mAh", mah);
     }
 
-    static String formatCount(long count) {
+    public static String formatCount(long count) {
         if (count < 0) return "--";
         if (count >= 1_000_000L) return String.format(Locale.US, "%.2fM", count / 1_000_000.0);
         if (count >= 1_000L) return String.format(Locale.US, "%.1fK", count / 1_000.0);

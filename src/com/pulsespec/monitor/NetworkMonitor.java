@@ -25,7 +25,7 @@ import java.util.Locale;
  * Offline network telemetry monitor using TrafficStats + ConnectivityManager.
  * Requires only normal install-time ACCESS_NETWORK_STATE / ACCESS_WIFI_STATE (NO INTERNET permission).
  */
-final class NetworkMonitor {
+public final class NetworkMonitor {
 
     private final Context context;
     private final ConnectivityManager connManager;
@@ -291,7 +291,7 @@ final class NetworkMonitor {
         );
     }
 
-    static String formatSpeed(double bytesPerSec, boolean asBits) {
+    public static String formatSpeed(double bytesPerSec, boolean asBits) {
         if (bytesPerSec < 0 || Double.isNaN(bytesPerSec)) return "0";
         if (asBits) {
             double bps = bytesPerSec * 8.0;

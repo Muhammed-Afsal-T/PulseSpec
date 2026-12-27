@@ -37,7 +37,7 @@ import java.util.UUID;
  * with 24h foreground usage time, last used time, total storage/data/cache size,
  * and 24h mobile + Wi-Fi network consumption.
  */
-final class AppsMonitor {
+public final class AppsMonitor {
 
     private final Context context;
     private volatile int cachedLauncherCount = 0;
@@ -50,7 +50,7 @@ final class AppsMonitor {
         return cachedLauncherCount;
     }
 
-    boolean hasUsageAccess() {
+    public boolean hasUsageAccess() {
         try {
             AppOpsManager appOps = (AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE);
             if (appOps == null) return false;
@@ -73,7 +73,7 @@ final class AppsMonitor {
     /**
      * Heavy call — run on a background thread only.
      */
-    List<AppEntry> loadApps(boolean usageGranted) {
+    public List<AppEntry> loadApps(boolean usageGranted) {
         List<AppEntry> results = new ArrayList<AppEntry>();
         PackageManager pm = context.getPackageManager();
         if (pm == null) return results;

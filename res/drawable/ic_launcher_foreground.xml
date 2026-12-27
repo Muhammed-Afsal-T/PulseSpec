@@ -4,33 +4,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Outer microchip ring -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FF22D3EE"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round"
-        android:pathData="M34,71 A26,26 0 1,1 74,71" />
-    <!-- Microchip core box -->
-    <path
-        android:fillColor="#FF0E2334"
-        android:strokeColor="#FF34D399"
-        android:strokeWidth="2.8"
-        android:strokeLineJoin="round"
-        android:pathData="M41,41h26v26h-26z" />
-    <!-- Pulse waveform -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FF22D3EE"
-        android:strokeWidth="3.2"
+        android:strokeColor="#FF8AA4FF"
+        android:strokeWidth="4.2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M30,54 L44,54 L48.5,45 L54,63 L59.5,47 L64,54 L78,54" />
-    <!-- Accent pins -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FF34D399"
-        android:strokeWidth="2.4"
-        android:strokeLineCap="round"
-        android:pathData="M48,35v5 M54,35v5 M60,35v5 M48,68v5 M54,68v5 M60,68v5" />
+        android:pathData="M28,55 L42,55 L48.5,39 L55.5,69 L61.5,46 L66.5,55 L80,55" />
 </vector>

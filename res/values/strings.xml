@@ -1,4 +1,226 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PulseSpec</string>
+
+    <!-- Navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_battery">Battery</string>
+    <string name="nav_network">Network</string>
+    <string name="nav_apps">Apps</string>
+
+    <!-- Common -->
+    <string name="not_available">Not available on this phone</string>
+    <string name="not_available_short">Not available</string>
+    <string name="couldnt_read">Couldn\'t read this value</string>
+    <string name="estimated_suffix">estimated</string>
+    <string name="advanced">Advanced</string>
+    <string name="done">Done</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="close">Close</string>
+    <string name="back">Back</string>
+    <string name="reset_session">Reset session</string>
+    <string name="session_reset_done">Session reset</string>
+    <string name="refresh">Refresh</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+
+    <!-- Overview -->
+    <string name="overview_cpu">CPU</string>
+    <string name="overview_cpu_estimated">CPU (estimated)</string>
+    <string name="overview_memory">Memory</string>
+    <string name="overview_storage">Storage</string>
+    <string name="overview_battery">Battery</string>
+    <string name="overview_network">Network</string>
+    <string name="overview_temperature">Temperature</string>
+    <string name="overview_device">Device</string>
+    <string name="overview_trace_desc">Live 60-second trace of CPU and memory usage</string>
+    <string name="value_of_total">%1$s of %2$s</string>
+    <string name="network_down_short">%1$s down</string>
+    <string name="network_offline">Offline</string>
+    <string name="settings">Settings</string>
+
+    <!-- CPU detail -->
+    <string name="cpu_title">CPU</string>
+    <string name="cpu_title_estimated">CPU (estimated)</string>
+    <string name="cpu_est_info_title">Estimated CPU usage</string>
+    <string name="cpu_est_info_body">Android doesn\'t let apps read total CPU use on this phone, so this is estimated from core clock speeds.</string>
+    <string name="cpu_chart_desc">Live 60-second CPU usage chart</string>
+    <string name="cpu_stat_min">Min</string>
+    <string name="cpu_stat_avg">Average</string>
+    <string name="cpu_stat_peak">Peak</string>
+    <string name="cpu_clusters">Clusters</string>
+    <string name="cpu_hardware">Hardware</string>
+    <string name="cpu_chip">Chip</string>
+    <string name="cpu_arch">Architecture</string>
+    <string name="cpu_clock_range">Clock range</string>
+    <string name="cpu_gpu">GPU</string>
+    <string name="cluster_prime">Prime</string>
+    <string name="cluster_performance">Performance</string>
+    <string name="cluster_efficiency">Efficiency</string>
+    <string name="cluster_cores">Cores</string>
+    <string name="core_label">CPU %1$d</string>
+    <string name="core_offline">Offline</string>
+    <string name="core_restricted">Restricted</string>
+
+    <!-- Memory detail -->
+    <string name="memory_title">Memory</string>
+    <string name="memory_bar_desc">Memory breakdown: used, cached, and free</string>
+    <string name="memory_available">Available</string>
+    <string name="memory_in_use">In use</string>
+    <string name="memory_total">Total</string>
+    <string name="memory_used_legend">Used</string>
+    <string name="memory_cached_legend">Cached</string>
+    <string name="memory_free_legend">Free</string>
+    <string name="memory_swap">Swap</string>
+    <string name="memory_swap_unavailable">Not available on this phone</string>
+    <string name="memory_free_kernel">Completely free</string>
+    <string name="memory_cached_buffers">Cached and buffers</string>
+    <string name="memory_reclaimable">Reclaimable slab</string>
+    <string name="memory_threshold">Low-memory threshold</string>
+    <string name="memory_pressure">Memory pressure</string>
+    <string name="memory_pressure_normal">Normal</string>
+    <string name="memory_pressure_low">Low</string>
+
+    <!-- Storage detail -->
+    <string name="storage_title">Storage</string>
+    <string name="storage_used">Used</string>
+    <string name="storage_free">Free</string>
+    <string name="storage_total">Total</string>
+    <string name="storage_system_partition">System partition</string>
+    <string name="storage_bar_desc">Storage usage bar</string>
+
+    <!-- Device detail -->
+    <string name="device_title">Device</string>
+    <string name="device_model">Model</string>
+    <string name="device_android">Android version</string>
+    <string name="device_security_patch">Security patch</string>
+    <string name="device_kernel">Kernel</string>
+    <string name="device_display">Display</string>
+    <string name="device_uptime">Uptime</string>
+    <string name="device_thermal">Thermal status</string>
+    <string name="device_chip">Chip</string>
+    <string name="device_copy_report">Copy device report</string>
+    <string name="device_report_copied">Device report copied</string>
+    <string name="thermal_nominal">Nominal</string>
+    <string name="thermal_light">Light</string>
+    <string name="thermal_moderate">Moderate</string>
+    <string name="thermal_severe">Severe</string>
+    <string name="thermal_critical">Critical</string>
+    <string name="thermal_emergency">Emergency</string>
+    <string name="thermal_shutdown">Shutdown</string>
+
+    <!-- Battery -->
+    <string name="battery_title">Battery</string>
+    <string name="battery_status_charging">Charging</string>
+    <string name="battery_status_discharging">Discharging</string>
+    <string name="battery_status_full">Full</string>
+    <string name="battery_status_not_charging">Not charging</string>
+    <string name="battery_eta_full">%1$s to full</string>
+    <string name="battery_eta_empty">%1$s left (estimated)</string>
+    <string name="battery_current_power">Current and power</string>
+    <string name="battery_chart_desc">Live 60-second battery current chart</string>
+    <string name="battery_usage">Usage</string>
+    <string name="battery_since_full">Since full</string>
+    <string name="battery_this_session">This session</string>
+    <string name="battery_charged_session">Charged this session</string>
+    <string name="battery_remaining">Remaining</string>
+    <string name="battery_health_section">Health</string>
+    <string name="battery_capacity">Capacity</string>
+    <string name="battery_capacity_full">Current full capacity</string>
+    <string name="battery_health_estimated">Estimated health</string>
+    <string name="battery_cycles">Cycles</string>
+    <string name="battery_temperature">Temperature</string>
+    <string name="battery_voltage">Voltage</string>
+    <string name="battery_current_avg">Average current</string>
+    <string name="battery_power">Power</string>
+    <string name="battery_source">Power source</string>
+    <string name="battery_health_status">Health status</string>
+    <string name="battery_tech">Technology</string>
+    <string name="battery_energy">Energy remaining</string>
+    <string name="battery_power_saver">Battery saver</string>
+    <string name="plug_ac">AC adapter</string>
+    <string name="plug_usb">USB</string>
+    <string name="plug_wireless">Wireless</string>
+    <string name="plug_dock">Dock</string>
+    <string name="plug_battery">On battery</string>
+    <string name="health_good">Good</string>
+    <string name="health_overheat">Overheat</string>
+    <string name="health_dead">Dead</string>
+    <string name="health_over_voltage">Over voltage</string>
+    <string name="health_cold">Cold</string>
+    <string name="health_failure">Failure</string>
+
+    <!-- Network -->
+    <string name="network_title">Network</string>
+    <string name="network_download">Download</string>
+    <string name="network_upload">Upload</string>
+    <string name="network_chart_desc">Live 60-second download and upload speed chart</string>
+    <string name="network_data_usage">Data usage</string>
+    <string name="network_this_session">This session</string>
+    <string name="network_since_boot">Since boot</string>
+    <string name="network_mobile_boot">Mobile (boot)</string>
+    <string name="network_wifi_boot">Wi-Fi (boot)</string>
+    <string name="network_connection">Connection</string>
+    <string name="network_status">Status</string>
+    <string name="network_connected">Connected</string>
+    <string name="network_limited">Limited</string>
+    <string name="network_signal">Signal</string>
+    <string name="network_link_speed">Link speed</string>
+    <string name="network_frequency">Frequency</string>
+    <string name="network_standard">Standard</string>
+    <string name="network_metered">Metered</string>
+    <string name="network_interface">Interface</string>
+    <string name="network_local_ip">Local IP</string>
+    <string name="network_dns">DNS</string>
+    <string name="network_mtu">MTU</string>
+    <string name="network_packets">Packets (RX / TX)</string>
+    <string name="network_vpn">VPN active</string>
+
+    <!-- Apps -->
+    <string name="apps_title">Apps</string>
+    <string name="apps_search_hint">Search apps</string>
+    <string name="apps_filter_all">All</string>
+    <string name="apps_filter_installed">Installed</string>
+    <string name="apps_filter_system">System</string>
+    <string name="apps_sort">Sort</string>
+    <string name="apps_sort_name">Name</string>
+    <string name="apps_sort_size">Size</string>
+    <string name="apps_sort_screen_time">Screen time</string>
+    <string name="apps_sort_data">Data</string>
+    <string name="apps_apk_size">APK size</string>
+    <string name="apps_total_size">Total size</string>
+    <string name="apps_usage_prompt">Grant usage access to see screen time, data and full storage size</string>
+    <string name="apps_usage_grant">Allow</string>
+    <string name="apps_loading">Loading apps…</string>
+    <string name="apps_empty">No matching apps</string>
+    <string name="apps_open">Open</string>
+    <string name="apps_info">App info</string>
+    <string name="apps_copy_package">Copy package name</string>
+    <string name="apps_package_copied">Package name copied</string>
+    <string name="apps_cant_open">Couldn\'t open this app</string>
+    <string name="apps_updated">Updated %1$s</string>
+    <string name="apps_last_used">Used %1$s</string>
+    <string name="apps_system_label">System</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_monitoring">Monitoring</string>
+    <string name="settings_live_updates">Live updates</string>
+    <string name="settings_refresh_rate">Refresh rate</string>
+    <string name="settings_rate_fast">0.5 s</string>
+    <string name="settings_rate_normal">1 s</string>
+    <string name="settings_rate_slow">2 s</string>
+    <string name="settings_network_units">Network units</string>
+    <string name="settings_units_bytes">MB/s</string>
+    <string name="settings_units_bits">Mbps</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_no_internet">PulseSpec has no internet permission.</string>
 </resources>

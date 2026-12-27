@@ -273,17 +273,13 @@ final class BatteryMonitor {
         // ETA to full (API 28+) or estimated time remaining to empty
         long etaMs = -1L;
         boolean etaIsCharging = false;
+        boolean etaIsSystem = false;
         if (status == BatteryManager.BATTERY_STATUS_CHARGING && Build.VERSION.SDK_INT >= 28 && batteryManager != null) {
             long t = Api28Battery.computeChargeTimeRemaining(batteryManager);
             if (t > 0L) {
                 etaMs = t;
                 etaIsCharging = true;
-            } else if (fullRefMah > 0f && remainingMah >= 0f && !Float.isNaN(currentAvgMa) && currentAvgMa > 100f) {
-                float hrs = Math.max(0f, fullRefMah - remainingMah) / currentAvgMa;
-                if (hrs > 0f && hrs < 48f) {
-                    etaMs = Math.round(hrs * 3_600_000f);
-                    etaIsCharging = true;
-                }
+                etaIsSystem = true;
             }
         } else if (!charging && remainingMah > 0f) {
             float drawMa = !Float.isNaN(currentAvgMa) && Math.abs(currentAvgMa) > 30f
@@ -294,6 +290,7 @@ final class BatteryMonitor {
                 if (hrs > 0f && hrs < 120f) {
                     etaMs = Math.round(hrs * 3_600_000f);
                     etaIsCharging = false;
+                    etaIsSystem = false;
                 }
             }
         }
@@ -326,6 +323,7 @@ final class BatteryMonitor {
             cycleCount,
             etaMs,
             etaIsCharging,
+            etaIsSystem,
             energyWh
         );
     }

@@ -7,23 +7,23 @@ import java.util.List;
 /**
  * Immutable snapshot data models produced by the background telemetry sampler.
  */
-final class HardwareModels {
+public final class HardwareModels {
 
-    enum CpuSource {
+    public enum CpuSource {
         PROC_STAT,
         FREQ_SCALING,
         APP_PROCESS
     }
 
-    static final class CoreInfo {
-        final int index;
-        final boolean online;
-        final long curFreqKHz;
-        final long minFreqKHz;
-        final long maxFreqKHz;
-        final float loadPercent;
-        final String role;          // PRIME / BIG / LITTLE
-        final String coreArchName;  // e.g. Cortex-X4
+    public static final class CoreInfo {
+        public final int index;
+        public final boolean online;
+        public final long curFreqKHz;
+        public final long minFreqKHz;
+        public final long maxFreqKHz;
+        public final float loadPercent;
+        public final String role;          // PRIME / BIG / LITTLE
+        public final String coreArchName;  // e.g. Cortex-X4
 
         CoreInfo(int index, boolean online, long curFreqKHz, long minFreqKHz,
                  long maxFreqKHz, float loadPercent, String role, String coreArchName) {
@@ -38,23 +38,23 @@ final class HardwareModels {
         }
     }
 
-    static final class StaticCpuSpec {
-        final String socDisplayName;
-        final String socRawModel;
-        final String socManufacturer;
-        final String hardware;
-        final String board;
-        final String primaryAbi;
-        final String allAbis;
-        final String bogoMips;
-        final String topologySummary;
-        final int totalCoreCount;
-        final long globalMinFreqKHz;
-        final long globalMaxFreqKHz;
-        final String[] perCoreArchNames;
-        final String[] perCoreRoles;
-        final String gpuRenderer;
-        final String gpuVendor;
+    public static final class StaticCpuSpec {
+        public final String socDisplayName;
+        public final String socRawModel;
+        public final String socManufacturer;
+        public final String hardware;
+        public final String board;
+        public final String primaryAbi;
+        public final String allAbis;
+        public final String bogoMips;
+        public final String topologySummary;
+        public final int totalCoreCount;
+        public final long globalMinFreqKHz;
+        public final long globalMaxFreqKHz;
+        public final String[] perCoreArchNames;
+        public final String[] perCoreRoles;
+        public final String gpuRenderer;
+        public final String gpuVendor;
 
         StaticCpuSpec(String socDisplayName, String socRawModel, String socManufacturer,
                       String hardware, String board, String primaryAbi, String allAbis,
@@ -81,14 +81,14 @@ final class HardwareModels {
         }
     }
 
-    static final class CpuSnapshot {
-        final float usagePercent;
-        final CpuSource source;
-        final int onlineCores;
-        final int totalCores;
-        final long peakCurFreqKHz;
-        final long avgCurFreqKHz;
-        final List<CoreInfo> cores;
+    public static final class CpuSnapshot {
+        public final float usagePercent;
+        public final CpuSource source;
+        public final int onlineCores;
+        public final int totalCores;
+        public final long peakCurFreqKHz;
+        public final long avgCurFreqKHz;
+        public final List<CoreInfo> cores;
 
         CpuSnapshot(float usagePercent, CpuSource source, int onlineCores, int totalCores,
                     long peakCurFreqKHz, long avgCurFreqKHz, List<CoreInfo> cores) {
@@ -102,28 +102,28 @@ final class HardwareModels {
         }
     }
 
-    static final class RamSnapshot {
-        final long totalBytes;
-        final long availBytes;
-        final long usedBytes;
-        final float usedPercent;
-        final long thresholdBytes;
-        final boolean lowMemory;
+    public static final class RamSnapshot {
+        public final long totalBytes;
+        public final long availBytes;
+        public final long usedBytes;
+        public final float usedPercent;
+        public final long thresholdBytes;
+        public final boolean lowMemory;
 
         // Detailed /proc/meminfo fields (-1 when unavailable)
-        final boolean hasMemInfo;
-        final long memFreeBytes;
-        final long memAvailableBytes;
-        final long cachedBytes;
-        final long buffersBytes;
-        final long sreclaimableBytes;
-        final long swapTotalBytes;
-        final long swapFreeBytes;
+        public final boolean hasMemInfo;
+        public final long memFreeBytes;
+        public final long memAvailableBytes;
+        public final long cachedBytes;
+        public final long buffersBytes;
+        public final long sreclaimableBytes;
+        public final long swapTotalBytes;
+        public final long swapFreeBytes;
 
         // App process footprint
-        final long appJavaUsedBytes;
-        final long appJavaMaxBytes;
-        final long appNativeAllocBytes;
+        public final long appJavaUsedBytes;
+        public final long appJavaMaxBytes;
+        public final long appNativeAllocBytes;
 
         RamSnapshot(long totalBytes, long availBytes, long usedBytes, float usedPercent,
                     long thresholdBytes, boolean lowMemory, boolean hasMemInfo,
@@ -151,14 +151,14 @@ final class HardwareModels {
         }
     }
 
-    static final class ThermalSnapshot {
-        final int thermalStatus;        // PowerManager.THERMAL_STATUS_* or -1
-        final float thermalHeadroom;    // 0..1+ or NaN if unsupported
-        final float cpuZoneTempC;       // NaN if unreadable
-        final String cpuZoneName;
-        final float batteryTempC;       // NaN if unavailable
-        final int batteryLevel;         // 0..100 or -1
-        final boolean charging;
+    public static final class ThermalSnapshot {
+        public final int thermalStatus;        // PowerManager.THERMAL_STATUS_* or -1
+        public final float thermalHeadroom;    // 0..1+ or NaN if unsupported
+        public final float cpuZoneTempC;       // NaN if unreadable
+        public final String cpuZoneName;
+        public final float batteryTempC;       // NaN if unavailable
+        public final int batteryLevel;         // 0..100 or -1
+        public final boolean charging;
 
         ThermalSnapshot(int thermalStatus, float thermalHeadroom, float cpuZoneTempC,
                         String cpuZoneName, float batteryTempC, int batteryLevel, boolean charging) {
@@ -172,39 +172,40 @@ final class HardwareModels {
         }
     }
 
-    static final class BatterySnapshot {
-        final int levelPercent;         // 0..100 or -1
-        final boolean charging;
-        final boolean powerSaveMode;
-        final int statusCode;           // BatteryManager.BATTERY_STATUS_*
-        final int healthCode;           // BatteryManager.BATTERY_HEALTH_*
-        final int pluggedCode;          // BatteryManager.BATTERY_PLUGGED_*
-        final String technology;
-        final float tempC;              // NaN if unavailable
-        final int voltageMv;            // -1 if unavailable
+    public static final class BatterySnapshot {
+        public final int levelPercent;         // 0..100 or -1
+        public final boolean charging;
+        public final boolean powerSaveMode;
+        public final int statusCode;           // BatteryManager.BATTERY_STATUS_*
+        public final int healthCode;           // BatteryManager.BATTERY_HEALTH_*
+        public final int pluggedCode;          // BatteryManager.BATTERY_PLUGGED_*
+        public final String technology;
+        public final float tempC;              // NaN if unavailable
+        public final int voltageMv;            // -1 if unavailable
 
-        final float currentNowMa;       // NaN if unsupported; +charging / -discharging normalized
-        final float currentAvgMa;       // NaN if unsupported
-        final float powerWatts;         // NaN if unavailable; unsigned magnitude
+        public final float currentNowMa;       // NaN if unsupported; +charging / -discharging normalized
+        public final float currentAvgMa;       // NaN if unsupported
+        public final float powerWatts;         // NaN if unavailable; unsigned magnitude
 
-        final float designCapacityMah;  // -1 if unavailable
-        final String designCapSource;   // power_profile / sysfs / estimated / ""
-        final float fullCapacityMah;    // -1 if unavailable (charge_full)
-        final float healthPercent;      // -1 if unavailable
-        final float remainingMah;       // -1 if unavailable
-        final boolean remainingEstimated;
-        final float usedSinceFullMah;   // -1 if unavailable
+        public final float designCapacityMah;  // -1 if unavailable
+        public final String designCapSource;   // power_profile / sysfs / estimated / ""
+        public final float fullCapacityMah;    // -1 if unavailable (charge_full)
+        public final float healthPercent;      // -1 if unavailable
+        public final float remainingMah;       // -1 if unavailable
+        public final boolean remainingEstimated;
+        public final float usedSinceFullMah;   // -1 if unavailable
 
-        final float sessionUsedMah;     // integrated / charge-counter delta while app runs
-        final float sessionChargedMah;
-        final int sessionStartLevel;
-        final long sessionDurationMs;
-        final String sessionSource;     // charge_counter / current_int / ""
+        public final float sessionUsedMah;     // integrated / charge-counter delta while app runs
+        public final float sessionChargedMah;
+        public final int sessionStartLevel;
+        public final long sessionDurationMs;
+        public final String sessionSource;     // charge_counter / current_int / ""
 
-        final int cycleCount;           // -1 if unavailable
-        final long chargeTimeRemainingMs; // API 28+ charging ETA, or estimated discharge ETA if > 0
-        final boolean etaIsCharging;
-        final float energyRemainingWh;  // -1 if unavailable
+        public final int cycleCount;           // -1 if unavailable
+        public final long chargeTimeRemainingMs; // API 28+ charging ETA, or estimated discharge ETA if > 0
+        public final boolean etaIsCharging;
+        public final boolean etaIsSystem;      // true only when provided directly by BatteryManager.computeChargeTimeRemaining
+        public final float energyRemainingWh;  // -1 if unavailable
 
         BatterySnapshot(int levelPercent, boolean charging, boolean powerSaveMode,
                         int statusCode, int healthCode, int pluggedCode, String technology,
@@ -217,7 +218,7 @@ final class HardwareModels {
                         float sessionUsedMah, float sessionChargedMah,
                         int sessionStartLevel, long sessionDurationMs, String sessionSource,
                         int cycleCount, long chargeTimeRemainingMs, boolean etaIsCharging,
-                        float energyRemainingWh) {
+                        boolean etaIsSystem, float energyRemainingWh) {
             this.levelPercent = levelPercent;
             this.charging = charging;
             this.powerSaveMode = powerSaveMode;
@@ -245,53 +246,54 @@ final class HardwareModels {
             this.cycleCount = cycleCount;
             this.chargeTimeRemainingMs = chargeTimeRemainingMs;
             this.etaIsCharging = etaIsCharging;
+            this.etaIsSystem = etaIsSystem;
             this.energyRemainingWh = energyRemainingWh;
         }
     }
 
-    static final class NetworkSnapshot {
-        final boolean supported;
-        final boolean connected;
-        final boolean validated;
-        final boolean metered;
-        final boolean vpnActive;
-        final String transportType;     // Wi-Fi / Mobile / Ethernet / VPN / Offline
+    public static final class NetworkSnapshot {
+        public final boolean supported;
+        public final boolean connected;
+        public final boolean validated;
+        public final boolean metered;
+        public final boolean vpnActive;
+        public final String transportType;     // Wi-Fi / Mobile / Ethernet / VPN / Offline
 
-        final double downBps;           // bytes/sec
-        final double upBps;             // bytes/sec
-        final double peakDownBps;
-        final double peakUpBps;
-        final double rxPacketsPerSec;
-        final double txPacketsPerSec;
+        public final double downBps;           // bytes/sec
+        public final double upBps;             // bytes/sec
+        public final double peakDownBps;
+        public final double peakUpBps;
+        public final double rxPacketsPerSec;
+        public final double txPacketsPerSec;
 
-        final long sessionRxBytes;
-        final long sessionTxBytes;
+        public final long sessionRxBytes;
+        public final long sessionTxBytes;
 
-        final long totalRxBytes;        // since boot (-1 if unsupported)
-        final long totalTxBytes;
-        final long mobileRxBytes;
-        final long mobileTxBytes;
-        final long wifiOtherRxBytes;
-        final long wifiOtherTxBytes;
-        final long totalRxPackets;
-        final long totalTxPackets;
+        public final long totalRxBytes;        // since boot (-1 if unsupported)
+        public final long totalTxBytes;
+        public final long mobileRxBytes;
+        public final long mobileTxBytes;
+        public final long wifiOtherRxBytes;
+        public final long wifiOtherTxBytes;
+        public final long totalRxPackets;
+        public final long totalTxPackets;
 
-        final long ownAppRxBytes;
-        final long ownAppTxBytes;
+        public final long ownAppRxBytes;
+        public final long ownAppTxBytes;
 
-        final int linkDownKbps;         // -1 if unavailable
-        final int linkUpKbps;
-        final int signalDbm;            // Integer.MIN_VALUE if unavailable
-        final int wifiLinkSpeedMbps;    // -1 if unavailable
-        final int wifiRxSpeedMbps;
-        final int wifiTxSpeedMbps;
-        final int wifiFreqMhz;          // -1 if unavailable
-        final String wifiStandard;      // Wi-Fi 4/5/6/6E/7 or ""
+        public final int linkDownKbps;         // -1 if unavailable
+        public final int linkUpKbps;
+        public final int signalDbm;            // Integer.MIN_VALUE if unavailable
+        public final int wifiLinkSpeedMbps;    // -1 if unavailable
+        public final int wifiRxSpeedMbps;
+        public final int wifiTxSpeedMbps;
+        public final int wifiFreqMhz;          // -1 if unavailable
+        public final String wifiStandard;      // Wi-Fi 4/5/6/6E/7 or ""
 
-        final String interfaceName;
-        final String localIpAddresses;
-        final String dnsServers;
-        final int mtu;                  // <= 0 if unavailable
+        public final String interfaceName;
+        public final String localIpAddresses;
+        public final String dnsServers;
+        public final int mtu;                  // <= 0 if unavailable
 
         NetworkSnapshot(boolean supported, boolean connected, boolean validated,
                         boolean metered, boolean vpnActive, String transportType,
@@ -346,16 +348,16 @@ final class HardwareModels {
         }
     }
 
-    static final class ProcessSelfSnapshot {
-        final int pid;
-        final int uid;
-        final int threadCount;
-        final int openFdCount;          // -1 if unreadable
-        final long javaUsedBytes;
-        final long javaMaxBytes;
-        final long nativeAllocBytes;
-        final long rxBytes;
-        final long txBytes;
+    public static final class ProcessSelfSnapshot {
+        public final int pid;
+        public final int uid;
+        public final int threadCount;
+        public final int openFdCount;          // -1 if unreadable
+        public final long javaUsedBytes;
+        public final long javaMaxBytes;
+        public final long nativeAllocBytes;
+        public final long rxBytes;
+        public final long txBytes;
 
         ProcessSelfSnapshot(int pid, int uid, int threadCount, int openFdCount,
                             long javaUsedBytes, long javaMaxBytes, long nativeAllocBytes,
@@ -372,25 +374,25 @@ final class HardwareModels {
         }
     }
 
-    static final class AppEntry {
-        final String label;
-        final String packageName;
-        final String versionName;
-        final int uid;
-        final int targetSdk;
-        final boolean systemApp;
-        final long apkSizeBytes;
-        final long firstInstallMs;
-        final long lastUpdateMs;
-        final Drawable icon;
+    public static final class AppEntry {
+        public final String label;
+        public final String packageName;
+        public final String versionName;
+        public final int uid;
+        public final int targetSdk;
+        public final boolean systemApp;
+        public final long apkSizeBytes;
+        public final long firstInstallMs;
+        public final long lastUpdateMs;
+        public final Drawable icon;
 
         // Optional metrics populated when Usage Access is granted (-1 if unavailable)
-        final long foregroundTime24hMs;
-        final long lastTimeUsedMs;
-        final long totalStorageBytes;   // app + data + cache
-        final long dataSizeBytes;
-        final long cacheSizeBytes;
-        final long netBytes24h;         // mobile + Wi-Fi bytes in last 24h
+        public final long foregroundTime24hMs;
+        public final long lastTimeUsedMs;
+        public final long totalStorageBytes;   // app + data + cache
+        public final long dataSizeBytes;
+        public final long cacheSizeBytes;
+        public final long netBytes24h;         // mobile + Wi-Fi bytes in last 24h
 
         AppEntry(String label, String packageName, String versionName, int uid, int targetSdk,
                  boolean systemApp, long apkSizeBytes, long firstInstallMs, long lastUpdateMs,
@@ -417,21 +419,21 @@ final class HardwareModels {
         }
     }
 
-    static final class DeviceSnapshot {
-        final String deviceName;
-        final String androidVersion;
-        final int apiLevel;
-        final String securityPatch;
-        final String kernelVersion;
-        final long uptimeMs;
-        final long storageTotalBytes;
-        final long storageFreeBytes;
-        final long systemTotalBytes;
-        final long systemFreeBytes;
-        final String displayRes;
-        final int displayDpi;
-        final float displayRefreshHz;
-        final int installedLauncherCount;
+    public static final class DeviceSnapshot {
+        public final String deviceName;
+        public final String androidVersion;
+        public final int apiLevel;
+        public final String securityPatch;
+        public final String kernelVersion;
+        public final long uptimeMs;
+        public final long storageTotalBytes;
+        public final long storageFreeBytes;
+        public final long systemTotalBytes;
+        public final long systemFreeBytes;
+        public final String displayRes;
+        public final int displayDpi;
+        public final float displayRefreshHz;
+        public final int installedLauncherCount;
 
         DeviceSnapshot(String deviceName, String androidVersion, int apiLevel,
                        String securityPatch, String kernelVersion, long uptimeMs,
@@ -456,15 +458,15 @@ final class HardwareModels {
         }
     }
 
-    static final class TelemetrySnapshot {
-        final StaticCpuSpec staticCpu;
-        final CpuSnapshot cpu;
-        final RamSnapshot ram;
-        final ThermalSnapshot thermal;
-        final BatterySnapshot battery;
-        final NetworkSnapshot network;
-        final ProcessSelfSnapshot selfProcess;
-        final DeviceSnapshot device;
+    public static final class TelemetrySnapshot {
+        public final StaticCpuSpec staticCpu;
+        public final CpuSnapshot cpu;
+        public final RamSnapshot ram;
+        public final ThermalSnapshot thermal;
+        public final BatterySnapshot battery;
+        public final NetworkSnapshot network;
+        public final ProcessSelfSnapshot selfProcess;
+        public final DeviceSnapshot device;
 
         TelemetrySnapshot(StaticCpuSpec staticCpu, CpuSnapshot cpu, RamSnapshot ram,
                           ThermalSnapshot thermal, BatterySnapshot battery,
