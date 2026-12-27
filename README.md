@@ -3,7 +3,10 @@
 Lightweight, zero-permission, offline Android CPU & RAM monitor (`minSdk 24`, `targetSdk 35`).
 
 ## Download APK
-Download **`PulseSpec.apk`** from the [Releases](../../releases) page and install it on your Android phone.
+Direct download (74 KB, v2 & v3 signed, 0 permissions):
+
+- **[Download PulseSpec.apk (v1.0.0)](https://github.com/Muhammed-Afsal-T/PulseSpec/raw/refs/tags/v1.0.0/dist/PulseSpec.apk)**
+- **SHA-256:** `fcfe806d1f07f705b107a2a2031f9ab8a24eb0d7d2fdc3136d55194eb5d51745`
 
 ## Features
 - **3-Tier CPU % Engine (No Root):**
