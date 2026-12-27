@@ -534,6 +534,44 @@ public final class AppsScreen implements Screen {
             }
         });
 
+        RowItem inspectRow = actions.addRow(ctx, theme, ctx.getString(R.string.apps_inspect), true);
+        inspectRow.setClickAction(theme, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showInspectorSheet(app);
+            }
+        });
+
+        RowItem shareRow = actions.addRow(ctx, theme, ctx.getString(R.string.apps_share_apk), false);
+        shareRow.setClickAction(theme, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dismissSheetIfOpen();
+                try {
+                    Uri apkUri = com.pulsespec.monitor.ApkShareProvider.uriForPackage(app.packageName);
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("application/vnd.android.package-archive");
+                    send.putExtra(Intent.EXTRA_STREAM, apkUri);
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    ctx.startActivity(Intent.createChooser(send, app.label));
+                } catch (Throwable t) {
+                    SafeLog.warn("shareApk", t);
+                    Toast.makeText(ctx, R.string.apps_apk_error, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        RowItem saveRow = actions.addRow(ctx, theme, ctx.getString(R.string.apps_save_apk), false);
+        saveRow.setClickAction(theme, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dismissSheetIfOpen();
+                String clean = app.label.replaceAll("[^a-zA-Z0-9._-]+", "_");
+                if (clean.isEmpty()) clean = app.packageName;
+                nav.requestExportApk(app.packageName, clean + ".apk");
+            }
+        });
+
         RowItem copyRow = actions.addRow(ctx, theme, ctx.getString(R.string.apps_copy_package), false);
         copyRow.setClickAction(theme, new View.OnClickListener() {
             @Override
@@ -555,6 +593,106 @@ public final class AppsScreen implements Screen {
 
         activeSheet = BottomSheet.create(ctx, theme, body);
         activeSheet.show();
+    }
+
+    private void showInspectorSheet(AppEntry app) {
+        dismissSheetIfOpen();
+        LinearLayout body = new LinearLayout(ctx);
+        body.setOrientation(LinearLayout.VERTICAL);
+
+        TextView heading = UiFactory.sectionHeading(ctx, theme, app.label);
+        body.addView(heading);
+        TextView pkgLine = UiFactory.caption(ctx, theme, app.packageName, theme.textSecondary);
+        body.addView(pkgLine);
+
+        SectionGroup g = new SectionGroup(ctx, theme);
+        try {
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            int flags = android.content.pm.PackageManager.GET_PERMISSIONS
+                | android.content.pm.PackageManager.GET_ACTIVITIES
+                | android.content.pm.PackageManager.GET_SERVICES
+                | android.content.pm.PackageManager.GET_RECEIVERS;
+            android.content.pm.PackageInfo pi = pm.getPackageInfo(app.packageName, flags);
+            android.content.pm.ApplicationInfo ai = pi.applicationInfo;
+
+            if (android.os.Build.VERSION.SDK_INT >= 24 && ai != null) {
+                RowItem minR = g.addRow(ctx, theme, ctx.getString(R.string.apps_min_sdk), false);
+                minR.setValue("API " + ai.minSdkVersion);
+            }
+            RowItem tgtR = g.addRow(ctx, theme, ctx.getString(R.string.apps_target_sdk), false);
+            tgtR.setValue("API " + app.targetSdk);
+
+            String installer = "";
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    installer = Api30Installer.getInstaller(pm, app.packageName);
+                } else {
+                    @SuppressWarnings("deprecation")
+                    String s = pm.getInstallerPackageName(app.packageName);
+                    installer = s == null ? "" : s;
+                }
+            } catch (Throwable ignored) {}
+            if (!installer.isEmpty()) {
+                RowItem instR = g.addRow(ctx, theme, ctx.getString(R.string.apps_installer), false);
+                instR.setValue(installer.contains("vending") ? "Google Play" : installer);
+            }
+
+            if (ai != null && ai.nativeLibraryDir != null) {
+                String abi = new java.io.File(ai.nativeLibraryDir).getName();
+                if (!abi.isEmpty() && !abi.equals("lib")) {
+                    RowItem abiR = g.addRow(ctx, theme, ctx.getString(R.string.apps_native_libs), false);
+                    abiR.setValue(abi);
+                }
+            }
+
+            int permCount = pi.requestedPermissions != null ? pi.requestedPermissions.length : 0;
+            RowItem pR = g.addRow(ctx, theme, ctx.getString(R.string.apps_permissions), false);
+            pR.setValue(String.valueOf(permCount));
+
+            int acts = pi.activities != null ? pi.activities.length : 0;
+            int srvs = pi.services != null ? pi.services.length : 0;
+            int rcvs = pi.receivers != null ? pi.receivers.length : 0;
+            RowItem cR = g.addRow(ctx, theme, ctx.getString(R.string.apps_components), false);
+            cR.setValue(acts + " / " + srvs + " / " + rcvs);
+
+            SimpleDateFormat fmt = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+            if (pi.firstInstallTime > 0) {
+                RowItem fiR = g.addRow(ctx, theme, ctx.getString(R.string.apps_installed_on), false);
+                fiR.setValue(fmt.format(new Date(pi.firstInstallTime)));
+            }
+            if (pi.lastUpdateTime > 0) {
+                RowItem luR = g.addRow(ctx, theme, ctx.getString(R.string.apps_updated_on), false);
+                luR.setValue(fmt.format(new Date(pi.lastUpdateTime)));
+            }
+        } catch (Throwable t) {
+            SafeLog.warn("inspectApp", t);
+            RowItem err = g.addRow(ctx, theme, ctx.getString(R.string.couldnt_read), false);
+            err.setValue("");
+        }
+        g.refreshDividers();
+        body.addView(g.container, UiFactory.blockTopMargin(theme, AppTheme.S16));
+
+        TextView done = UiFactory.actionButton(ctx, theme, ctx.getString(R.string.done), false,
+            new View.OnClickListener() {
+                @Override public void onClick(View v) { dismissSheetIfOpen(); }
+            });
+        body.addView(done, UiFactory.blockTopMargin(theme, AppTheme.S16));
+
+        activeSheet = BottomSheet.create(ctx, theme, body);
+        activeSheet.show();
+    }
+
+    private static final class Api30Installer {
+        static String getInstaller(android.content.pm.PackageManager pm, String pkg) {
+            try {
+                android.content.pm.InstallSourceInfo info = pm.getInstallSourceInfo(pkg);
+                if (info == null) return "";
+                String s = info.getInstallingPackageName();
+                return s == null ? "" : s;
+            } catch (Throwable ignored) {
+                return "";
+            }
+        }
     }
 
     @Override

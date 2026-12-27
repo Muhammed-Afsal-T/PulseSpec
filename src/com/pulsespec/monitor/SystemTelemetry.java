@@ -102,6 +102,10 @@ public final class SystemTelemetry {
         batteryMonitor.resetSession();
     }
 
+    public void setDualCellEnabled(boolean enabled) {
+        batteryMonitor.setDualCellEnabled(enabled);
+    }
+
     public void resetNetworkSession() {
         networkMonitor.resetSession();
     }

@@ -44,6 +44,7 @@ final class BatteryMonitor {
     private String sessionSource = "";
     private long lastSampleElapsedMs = -1L;
     private float lastCounterMah = -1f;
+    private volatile boolean dualCellEnabled = false;
 
     BatteryMonitor(Context context) {
         this.context = context.getApplicationContext();
@@ -59,6 +60,10 @@ final class BatteryMonitor {
         }
         this.batteryManager = bm;
         this.powerManager = pm;
+    }
+
+    void setDualCellEnabled(boolean enabled) {
+        this.dualCellEnabled = enabled;
     }
 
     synchronized void resetSession() {
@@ -295,6 +300,13 @@ final class BatteryMonitor {
             }
         }
 
+        float mult = dualCellEnabled ? 2f : 1f;
+        int outVoltageMv = voltageMv > 0 ? Math.round(voltageMv * mult) : -1;
+        float outPowerWatts = powerWatts;
+        if (!Float.isNaN(currentNowMa) && outVoltageMv > 0) {
+            outPowerWatts = Math.abs((outVoltageMv / 1000f) * (currentNowMa / 1000f));
+        }
+
         return new BatterySnapshot(
             level,
             charging,
@@ -304,19 +316,19 @@ final class BatteryMonitor {
             plugged,
             technology,
             tempC,
-            voltageMv,
+            outVoltageMv,
             currentNowMa,
             currentAvgMa,
-            powerWatts,
-            effDesignMah,
+            outPowerWatts,
+            effDesignMah > 0f ? effDesignMah * mult : -1f,
             effDesignSource,
-            fullCapacityMah,
+            fullCapacityMah > 0f ? fullCapacityMah * mult : -1f,
             healthPct,
-            remainingMah,
+            remainingMah >= 0f ? remainingMah * mult : -1f,
             remainingEstimated,
-            usedSinceFullMah,
-            sessionUsedMah,
-            sessionChargedMah,
+            usedSinceFullMah >= 0f ? usedSinceFullMah * mult : -1f,
+            sessionUsedMah * mult,
+            sessionChargedMah * mult,
             sessionStartLevel,
             sessionDurationMs,
             sessionSource,

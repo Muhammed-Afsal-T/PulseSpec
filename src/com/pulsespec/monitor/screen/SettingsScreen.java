@@ -167,6 +167,34 @@ public final class SettingsScreen implements Screen {
             });
         unitsWrap.addView(unitsControl.root, UiFactory.blockTopMargin(theme, AppTheme.S12));
         monitoringGroup.addCustomView(unitsWrap);
+        monitoringGroup.container.addView(makeInsetHairline());
+
+        // Dual-cell battery toggle
+        LinearLayout dualRow = new LinearLayout(ctx);
+        dualRow.setOrientation(LinearLayout.HORIZONTAL);
+        dualRow.setGravity(Gravity.CENTER_VERTICAL);
+        dualRow.setMinimumHeight(theme.dp(56));
+        dualRow.setPadding(theme.dp(AppTheme.S16), theme.dp(AppTheme.S12),
+            theme.dp(AppTheme.S16), theme.dp(AppTheme.S12));
+        LinearLayout dualLeft = new LinearLayout(ctx);
+        dualLeft.setOrientation(LinearLayout.VERTICAL);
+        TextView dualLbl = UiFactory.body(ctx, theme, ctx.getString(R.string.settings_dual_cell), theme.textPrimary);
+        TextView dualSub = UiFactory.caption(ctx, theme, ctx.getString(R.string.settings_dual_cell_hint), theme.textTertiary);
+        dualLeft.addView(dualLbl);
+        dualLeft.addView(dualSub);
+        dualRow.addView(dualLeft, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Switch dualSwitch = new Switch(ctx);
+        dualSwitch.setChecked(nav.isDualCellEnabled());
+        dualSwitch.setContentDescription(ctx.getString(R.string.settings_dual_cell));
+        dualSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                nav.setDualCellEnabled(isChecked);
+            }
+        });
+        dualRow.addView(dualSwitch);
+        monitoringGroup.addCustomView(dualRow);
+
         content.addView(monitoringGroup.container, UiFactory.blockTopMargin(theme, AppTheme.S12));
 
         // About (single home for the "no internet permission" statement)
@@ -246,7 +274,14 @@ public final class SettingsScreen implements Screen {
                 child.setBackgroundColor(theme.hairline);
             } else if (child instanceof LinearLayout && ((LinearLayout) child).getChildCount() > 0) {
                 View first = ((LinearLayout) child).getChildAt(0);
-                if (first instanceof TextView) ((TextView) first).setTextColor(theme.textPrimary);
+                if (first instanceof TextView) {
+                    ((TextView) first).setTextColor(theme.textPrimary);
+                } else if (first instanceof LinearLayout && ((LinearLayout) first).getChildCount() >= 2) {
+                    View t1 = ((LinearLayout) first).getChildAt(0);
+                    View t2 = ((LinearLayout) first).getChildAt(1);
+                    if (t1 instanceof TextView) ((TextView) t1).setTextColor(theme.textPrimary);
+                    if (t2 instanceof TextView) ((TextView) t2).setTextColor(theme.textTertiary);
+                }
             }
         }
         rateLabel.setTextColor(theme.textPrimary);

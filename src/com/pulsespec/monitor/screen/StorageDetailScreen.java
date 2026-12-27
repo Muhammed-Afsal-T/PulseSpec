@@ -150,6 +150,29 @@ public final class StorageDetailScreen implements Screen {
             advanced.root.setVisibility(View.GONE);
         }
         advanced.body.refreshDividers();
+
+        // Remove any previously injected external volume block before rebuilding
+        View oldExt = content.findViewWithTag("ext_storage_wrap");
+        if (oldExt != null) content.removeView(oldExt);
+        java.util.List<com.pulsespec.monitor.HardwareInspector.ExternalVolume> vols =
+            com.pulsespec.monitor.HardwareInspector.readExternalVolumes(ctx);
+        if (!vols.isEmpty()) {
+            LinearLayout extWrap = new LinearLayout(ctx);
+            extWrap.setOrientation(LinearLayout.VERTICAL);
+            extWrap.setTag("ext_storage_wrap");
+            TextView eh = UiFactory.sectionHeading(ctx, theme, ctx.getString(R.string.storage_external));
+            extWrap.addView(eh, UiFactory.sectionTopMargin(theme));
+            SectionGroup eg = new SectionGroup(ctx, theme);
+            for (com.pulsespec.monitor.HardwareInspector.ExternalVolume ev : vols) {
+                long eUsed = Math.max(0L, ev.totalBytes - ev.freeBytes);
+                RowItem er = eg.addRow(ctx, theme, ev.name, false);
+                er.setValue(ctx.getString(R.string.value_of_total,
+                    SystemTelemetry.formatShortGb(eUsed), SystemTelemetry.formatShortGb(ev.totalBytes)));
+            }
+            eg.refreshDividers();
+            extWrap.addView(eg.container, UiFactory.blockTopMargin(theme, AppTheme.S12));
+            content.addView(extWrap);
+        }
     }
 
     @Override
