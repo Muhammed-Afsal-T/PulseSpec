@@ -124,8 +124,8 @@ final class SystemTelemetry {
         String apiSocModel = "";
         String apiSocMfg = "";
         if (Build.VERSION.SDK_INT >= 31) {
-            apiSocModel = safeStr(Build.SOC_MODEL);
-            apiSocMfg = safeStr(Build.SOC_MANUFACTURER);
+            apiSocModel = safeStr(Api31Soc.model());
+            apiSocMfg = safeStr(Api31Soc.manufacturer());
         }
 
         String propSocModel = getSystemProp("ro.soc.model");
@@ -150,10 +150,15 @@ final class SystemTelemetry {
             firstValid(propPlatform, Build.BOARD)
         );
 
-        String primaryAbi = Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : Build.CPU_ABI;
-        String allAbis = TextUtils.join(", ", Build.SUPPORTED_ABIS);
+        String primaryAbi = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0
+            ? Build.SUPPORTED_ABIS[0] : "";
+        String allAbis = Build.SUPPORTED_ABIS != null ? TextUtils.join(", ", Build.SUPPORTED_ABIS) : primaryAbi;
 
-        GpuDetector.GpuInfo gpu = GpuDetector.detect();
+        GpuDetector.GpuInfo gpu = new GpuDetector.GpuInfo("", "");
+        try {
+            gpu = GpuDetector.detect();
+        } catch (Throwable ignored) {
+        }
 
         prevTotalCore = new long[coreCount];
         prevIdleCore = new long[coreCount];
@@ -161,12 +166,16 @@ final class SystemTelemetry {
         Arrays.fill(prevIdleCore, -1L);
 
         // If /proc/stat is accessible, grab a fast baseline so the first tick is accurate
-        if (tryPrimeProcStat(coreCount)) {
-            try {
-                Thread.sleep(160);
-            } catch (InterruptedException ignored) {
-                Thread.currentThread().interrupt();
+        try {
+            if (tryPrimeProcStat(coreCount)) {
+                try {
+                    Thread.sleep(160);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
             }
+        } catch (Throwable ignored) {
+            procStatBlocked = true;
         }
 
         staticCpu = new StaticCpuSpec(
@@ -192,10 +201,33 @@ final class SystemTelemetry {
 
     TelemetrySnapshot sample() {
         StaticCpuSpec spec = initStaticSpec();
-        CpuSnapshot cpu = sampleCpu(spec);
-        RamSnapshot ram = sampleRam();
-        ThermalSnapshot thermal = sampleThermal();
-        DeviceSnapshot device = sampleDevice();
+        CpuSnapshot cpu;
+        try {
+            cpu = sampleCpu(spec);
+        } catch (Throwable t) {
+            cpu = new CpuSnapshot(0f, CpuSource.APP_PROCESS, spec.totalCoreCount, spec.totalCoreCount,
+                0L, 0L, new ArrayList<CoreInfo>());
+        }
+        RamSnapshot ram;
+        try {
+            ram = sampleRam();
+        } catch (Throwable t) {
+            ram = new RamSnapshot(0L, 0L, 0L, 0f, 0L, false, false,
+                -1L, -1L, -1L, -1L, -1L, -1L, -1L, 0L, 0L, 0L);
+        }
+        ThermalSnapshot thermal;
+        try {
+            thermal = sampleThermal();
+        } catch (Throwable t) {
+            thermal = new ThermalSnapshot(-1, Float.NaN, Float.NaN, "", Float.NaN, -1, false);
+        }
+        DeviceSnapshot device;
+        try {
+            device = sampleDevice();
+        } catch (Throwable t) {
+            device = new DeviceSnapshot(safeStr(Build.MODEL), safeStr(Build.VERSION.RELEASE),
+                Build.VERSION.SDK_INT, "", "", 0L, 0L, 0L);
+        }
         return new TelemetrySnapshot(spec, cpu, ram, thermal, device);
     }
 
@@ -868,11 +900,11 @@ final class SystemTelemetry {
             br = new BufferedReader(new FileReader(path), 256);
             String line = br.readLine();
             return line == null ? null : line.trim();
-        } catch (IOException e) {
+        } catch (Throwable t) {
             return null;
         } finally {
             if (br != null) {
-                try { br.close(); } catch (IOException ignored) {}
+                try { br.close(); } catch (Throwable ignored) {}
             }
         }
     }
@@ -887,11 +919,11 @@ final class SystemTelemetry {
                 sb.append(line).append('\n');
             }
             return sb.toString();
-        } catch (IOException e) {
+        } catch (Throwable t) {
             return null;
         } finally {
             if (br != null) {
-                try { br.close(); } catch (IOException ignored) {}
+                try { br.close(); } catch (Throwable ignored) {}
             }
         }
     }
@@ -969,5 +1001,14 @@ final class SystemTelemetry {
         if (days > 0) return String.format(Locale.US, "%dd %dh %dm", days, hrs, mins);
         if (hrs > 0) return String.format(Locale.US, "%dh %dm %ds", hrs, mins, rem);
         return String.format(Locale.US, "%dm %ds", mins, rem);
+    }
+
+    private static final class Api31Soc {
+        static String model() {
+            try { return Build.SOC_MODEL; } catch (Throwable t) { return ""; }
+        }
+        static String manufacturer() {
+            try { return Build.SOC_MANUFACTURER; } catch (Throwable t) { return ""; }
+        }
     }
 }

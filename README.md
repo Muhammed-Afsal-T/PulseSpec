@@ -3,10 +3,11 @@
 Lightweight, zero-permission, offline Android CPU & RAM monitor (`minSdk 24`, `targetSdk 35`).
 
 ## Download APK
-Direct download (74 KB, v2 & v3 signed, 0 permissions):
+Direct download (77 KB / 79,097 bytes, v2 & v3 signed, 0 permissions):
 
-- **[Download PulseSpec.apk (v1.0.0)](https://github.com/Muhammed-Afsal-T/PulseSpec/raw/refs/tags/v1.0.0/dist/PulseSpec.apk)**
-- **SHA-256:** `fcfe806d1f07f705b107a2a2031f9ab8a24eb0d7d2fdc3136d55194eb5d51745`
+- **[Download PulseSpec.apk (v1.0.1)](https://github.com/Muhammed-Afsal-T/PulseSpec/raw/refs/tags/v1.0.1/dist/PulseSpec.apk)**
+- **SHA-256:** `fb89b405090824f0ec68dc8f4206bf123970cf5da0801add2c7e249958ec6d50`
+- **v1.0.1 fixes:** Deferred `WindowInsetsController` until after `setContentView()`, isolated API 29/30/31 calls, caught `SecurityException` in `/proc` & `/sys` readers, and added an in-app diagnostic screen (`Copy Error Log`).
 
 ## Features
 - **3-Tier CPU % Engine (No Root):**

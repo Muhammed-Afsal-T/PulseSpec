@@ -168,14 +168,28 @@ public final class MainActivity extends Activity {
         @Override
         public void run() {
             if (!isForeground || paused) return;
-            final TelemetrySnapshot snap = telemetry.sample();
-            mainHandler.post(new Runnable() {
-                @Override
-                public void run() {
-                    if (isFinishing() || (Build.VERSION.SDK_INT >= 17 && isDestroyed())) return;
-                    renderSnapshot(snap, true);
-                }
-            });
+            try {
+                final TelemetrySnapshot snap = telemetry.sample();
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing() || (Build.VERSION.SDK_INT >= 17 && isDestroyed())) return;
+                        try {
+                            renderSnapshot(snap, true);
+                        } catch (Throwable t) {
+                            showInlineError(t);
+                        }
+                    }
+                });
+            } catch (final Throwable t) {
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing() || (Build.VERSION.SDK_INT >= 17 && isDestroyed())) return;
+                        showInlineError(t);
+                    }
+                });
+            }
             if (isForeground && !paused && workerHandler != null) {
                 workerHandler.postDelayed(this, INTERVAL_OPTIONS[intervalIndex]);
             }
@@ -221,37 +235,47 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        darkMode = prefs.getBoolean(KEY_DARK, true);
-        boolean defaultMl = "ml".equalsIgnoreCase(Locale.getDefault().getLanguage());
-        useMalayalam = prefs.getBoolean(KEY_ML, defaultMl);
-        long savedInterval = prefs.getLong(KEY_INTERVAL, 1000L);
-        for (int i = 0; i < INTERVAL_OPTIONS.length; i++) {
-            if (INTERVAL_OPTIONS[i] == savedInterval) {
-                intervalIndex = i;
-                break;
+        try {
+            prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            darkMode = prefs.getBoolean(KEY_DARK, true);
+            boolean defaultMl = "ml".equalsIgnoreCase(Locale.getDefault().getLanguage());
+            useMalayalam = prefs.getBoolean(KEY_ML, defaultMl);
+            long savedInterval = prefs.getLong(KEY_INTERVAL, 1000L);
+            for (int i = 0; i < INTERVAL_OPTIONS.length; i++) {
+                if (INTERVAL_OPTIONS[i] == savedInterval) {
+                    intervalIndex = i;
+                    break;
+                }
             }
+
+            palette = darkMode ? ThemePalette.dark() : ThemePalette.light();
+            strings = new Strings(useMalayalam);
+            telemetry = new SystemTelemetry(this);
+
+            buildUi();
+            applyThemeAndStrings();
+            configureEdgeToEdge();
+
+            workerThread = new HandlerThread("telemetry-sampler");
+            workerThread.start();
+            workerHandler = new Handler(workerThread.getLooper());
+        } catch (Throwable t) {
+            showCrashScreen(t);
         }
-
-        palette = darkMode ? ThemePalette.dark() : ThemePalette.light();
-        strings = new Strings(useMalayalam);
-        telemetry = new SystemTelemetry(this);
-
-        configureEdgeToEdge();
-        buildUi();
-        applyThemeAndStrings();
-
-        workerThread = new HandlerThread("telemetry-sampler");
-        workerThread.start();
-        workerHandler = new Handler(workerThread.getLooper());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         isForeground = true;
-        updateLiveStatusBadge();
-        startSamplingImmediate();
+        try {
+            if (liveBadgeText != null) {
+                updateLiveStatusBadge();
+            }
+            startSamplingImmediate();
+        } catch (Throwable t) {
+            showInlineError(t);
+        }
     }
 
     @Override
@@ -285,41 +309,51 @@ public final class MainActivity extends Activity {
     }
 
     private void configureEdgeToEdge() {
-        Window window = getWindow();
+        final Window window = getWindow();
         if (window == null) return;
-        if (Build.VERSION.SDK_INT >= 30) {
-            window.setDecorFitsSystemWindows(false);
-        } else {
-            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
-            window.getDecorView().setSystemUiVisibility(flags);
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Api30Ui.setDecorFitsSystemWindows(window, false);
+            } else {
+                int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+                window.getDecorView().setSystemUiVisibility(flags);
+            }
+            if (Build.VERSION.SDK_INT >= 29) {
+                Api29Ui.setNavigationBarContrastEnforced(window, false);
+            }
+            if (rootContainer != null) {
+                rootContainer.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        applySystemBarAppearance();
+                    }
+                });
+            } else {
+                applySystemBarAppearance();
+            }
+        } catch (Throwable ignored) {
         }
-        if (Build.VERSION.SDK_INT >= 29) {
-            window.setNavigationBarContrastEnforced(false);
-        }
-        applySystemBarAppearance();
     }
 
     private void applySystemBarAppearance() {
         Window window = getWindow();
         if (window == null) return;
-        window.setStatusBarColor(Color.TRANSPARENT);
-        window.setNavigationBarColor(Color.TRANSPARENT);
-        if (Build.VERSION.SDK_INT >= 30) {
-            WindowInsetsController ctrl = window.getInsetsController();
-            if (ctrl != null) {
-                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                ctrl.setSystemBarsAppearance(darkMode ? 0 : mask, mask);
-            }
-        } else {
-            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
-            if (!darkMode) {
-                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                if (Build.VERSION.SDK_INT >= 26) {
-                    flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        try {
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 30) {
+                Api30Ui.setLightSystemBars(window, !darkMode);
+            } else {
+                int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+                if (!darkMode) {
+                    flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    }
                 }
+                window.getDecorView().setSystemUiVisibility(flags);
             }
-            window.getDecorView().setSystemUiVisibility(flags);
+        } catch (Throwable ignored) {
         }
     }
 
@@ -333,23 +367,23 @@ public final class MainActivity extends Activity {
         rootContainer.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                int left, top, right, bottom;
-                if (Build.VERSION.SDK_INT >= 30) {
-                    Insets sys = insets.getInsets(
-                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                    left = sys.left;
-                    top = sys.top;
-                    right = sys.right;
-                    bottom = sys.bottom;
-                } else {
-                    left = insets.getSystemWindowInsetLeft();
-                    top = insets.getSystemWindowInsetTop();
-                    right = insets.getSystemWindowInsetRight();
-                    bottom = insets.getSystemWindowInsetBottom();
-                }
-                v.setPadding(left, top, right, 0);
-                if (contentColumn != null) {
-                    contentColumn.setPadding(dp(14), dp(8), dp(14), dp(22) + bottom);
+                try {
+                    int[] pad;
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        pad = Api30Ui.getSafeInsets(insets);
+                    } else {
+                        pad = new int[] {
+                            insets.getSystemWindowInsetLeft(),
+                            insets.getSystemWindowInsetTop(),
+                            insets.getSystemWindowInsetRight(),
+                            insets.getSystemWindowInsetBottom()
+                        };
+                    }
+                    v.setPadding(pad[0], pad[1], pad[2], 0);
+                    if (contentColumn != null) {
+                        contentColumn.setPadding(dp(14), dp(8), dp(14), dp(22) + pad[3]);
+                    }
+                } catch (Throwable ignored) {
                 }
                 return insets;
             }
@@ -1555,5 +1589,105 @@ public final class MainActivity extends Activity {
 
     private int dp(float v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
+    private void showInlineError(Throwable t) {
+        try {
+            if (cpuMethodNoteView != null) {
+                cpuMethodNoteView.setVisibility(View.VISIBLE);
+                cpuMethodNoteView.setText("Diagnostic: " + t.getClass().getSimpleName()
+                    + (t.getMessage() != null ? " — " + t.getMessage() : ""));
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void showCrashScreen(Throwable t) {
+        final String trace;
+        java.io.StringWriter sw = new java.io.StringWriter();
+        t.printStackTrace(new java.io.PrintWriter(sw));
+        trace = sw.toString();
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundColor(0xFF0B0F14);
+        int p = Math.round(20f * getResources().getDisplayMetrics().density);
+        box.setPadding(p, p * 2, p, p);
+
+        TextView heading = new TextView(this);
+        heading.setText("PulseSpec Startup Error");
+        heading.setTextColor(0xFFF87171);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+        heading.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        box.addView(heading);
+
+        TextView info = new TextView(this);
+        info.setText("Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") · "
+            + Build.MANUFACTURER + " " + Build.MODEL + "\n\n" + trace);
+        info.setTextColor(0xFFE2E8F0);
+        info.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        info.setTextIsSelectable(true);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(info);
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        svLp.topMargin = p / 2;
+        svLp.bottomMargin = p / 2;
+        box.addView(sv, svLp);
+
+        TextView copyBtn = new TextView(this);
+        copyBtn.setText("Copy Error Log");
+        copyBtn.setGravity(Gravity.CENTER);
+        copyBtn.setTextColor(0xFF22D3EE);
+        copyBtn.setBackgroundColor(0xFF132230);
+        copyBtn.setPadding(p, p / 2, p, p / 2);
+        copyBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("PulseSpec Error", trace));
+                    Toast.makeText(MainActivity.this, "Error log copied", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        box.addView(copyBtn);
+        setContentView(box);
+    }
+
+    private static final class Api29Ui {
+        static void setNavigationBarContrastEnforced(Window window, boolean enforced) {
+            try {
+                window.setNavigationBarContrastEnforced(enforced);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private static final class Api30Ui {
+        static void setDecorFitsSystemWindows(Window window, boolean fits) {
+            try {
+                window.setDecorFitsSystemWindows(fits);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        static void setLightSystemBars(Window window, boolean light) {
+            try {
+                WindowInsetsController ctrl = window.getInsetsController();
+                if (ctrl != null) {
+                    int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    ctrl.setSystemBarsAppearance(light ? mask : 0, mask);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
+        static int[] getSafeInsets(WindowInsets insets) {
+            Insets sys = insets.getInsets(
+                WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            return new int[] { sys.left, sys.top, sys.right, sys.bottom };
+        }
     }
 }
