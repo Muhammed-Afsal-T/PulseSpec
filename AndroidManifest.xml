@@ -1,14 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.pulsespec.monitor"
-    android:versionCode="2"
-    android:versionName="1.0.1">
+    android:versionCode="3"
+    android:versionName="1.1.0">
 
     <uses-sdk
         android:minSdkVersion="24"
         android:targetSdkVersion="35" />
 
-    <!-- Zero permissions requested: 100% offline, private hardware monitor -->
+    <!-- NO INTERNET permission: PulseSpec stays 100% offline & private -->
+    <!-- Normal install-time permissions (no popup) for network transport & Wi-Fi link speed -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!-- Optional user-granted special permission (Settings -> Usage access)
+         for per-app 24h usage time, storage breakdown & data usage. App works without it. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+
+    <!-- Android 11+ package visibility for listing launcher apps without QUERY_ALL_PACKAGES -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="false"

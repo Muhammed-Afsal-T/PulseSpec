@@ -9,7 +9,8 @@ import android.graphics.Shader;
 import android.view.View;
 
 /**
- * Zero-allocation 60-sample area sparkline chart for live CPU% and RAM% trends.
+ * Zero-allocation 60-sample area sparkline chart for live CPU%, RAM%, Battery mA,
+ * and Network throughput trends. Supports fixed 0..100% mode or auto-scaling mode.
  */
 final class SparklineView extends View {
 
@@ -32,6 +33,9 @@ final class SparklineView extends View {
     private ThemePalette palette = ThemePalette.dark();
     private int lastGradientHeight = -1;
     private int lastGradientColor = 0;
+
+    private boolean autoScale = false;
+    private float minAutoCeiling = 100f;
 
     SparklineView(Context context) {
         super(context);
@@ -57,8 +61,27 @@ final class SparklineView extends View {
         invalidate();
     }
 
-    void push(float percent) {
-        float val = Math.max(0f, Math.min(100f, percent));
+    void setAutoScale(boolean autoScale, float minCeiling) {
+        this.autoScale = autoScale;
+        this.minAutoCeiling = Math.max(1f, minCeiling);
+        invalidate();
+    }
+
+    void clear() {
+        count = 0;
+        head = 0;
+        invalidate();
+    }
+
+    void push(float value) {
+        float val;
+        if (Float.isNaN(value) || Float.isInfinite(value)) {
+            val = 0f;
+        } else if (autoScale) {
+            val = Math.max(0f, value);
+        } else {
+            val = Math.max(0f, Math.min(100f, value));
+        }
         buffer[head] = val;
         head = (head + 1) % CAPACITY;
         if (count < CAPACITY) count++;
@@ -67,12 +90,12 @@ final class SparklineView extends View {
 
     float getMin() {
         if (count == 0) return 0f;
-        float m = 100f;
+        float m = Float.MAX_VALUE;
         for (int i = 0; i < count; i++) {
             float v = valueAt(i);
             if (v < m) m = v;
         }
-        return m;
+        return m == Float.MAX_VALUE ? 0f : m;
     }
 
     float getMax() {
@@ -128,6 +151,12 @@ final class SparklineView extends View {
 
         if (count == 0) return;
 
+        float ceiling = 100f;
+        if (autoScale) {
+            float maxVal = getMax();
+            ceiling = Math.max(minAutoCeiling, maxVal * 1.15f);
+        }
+
         if (lastGradientHeight != h || lastGradientColor != lineColor) {
             int topAlpha = (lineColor & 0x00FFFFFF) | 0x55000000;
             int botAlpha = (lineColor & 0x00FFFFFF) | 0x04000000;
@@ -146,8 +175,9 @@ final class SparklineView extends View {
 
         for (int i = 0; i < count; i++) {
             float v = valueAt(i);
+            float frac = Math.max(0f, Math.min(1f, v / ceiling));
             float x = offsetX + i * stepX;
-            float y = padTop + chartH * (1f - (v / 100f));
+            float y = padTop + chartH * (1f - frac);
             if (i == 0) {
                 linePath.moveTo(x, y);
                 fillPath.moveTo(x, h - padBottom);

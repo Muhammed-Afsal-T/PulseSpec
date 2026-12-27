@@ -13,11 +13,17 @@ import android.os.Process;
 import android.os.StatFs;
 import android.os.SystemClock;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.view.Display;
+import android.view.WindowManager;
 
+import com.pulsespec.monitor.HardwareModels.BatterySnapshot;
 import com.pulsespec.monitor.HardwareModels.CoreInfo;
 import com.pulsespec.monitor.HardwareModels.CpuSnapshot;
 import com.pulsespec.monitor.HardwareModels.CpuSource;
 import com.pulsespec.monitor.HardwareModels.DeviceSnapshot;
+import com.pulsespec.monitor.HardwareModels.NetworkSnapshot;
+import com.pulsespec.monitor.HardwareModels.ProcessSelfSnapshot;
 import com.pulsespec.monitor.HardwareModels.RamSnapshot;
 import com.pulsespec.monitor.HardwareModels.StaticCpuSpec;
 import com.pulsespec.monitor.HardwareModels.TelemetrySnapshot;
@@ -56,6 +62,9 @@ final class SystemTelemetry {
     private final Context context;
     private final ActivityManager activityManager;
     private final PowerManager powerManager;
+    private final BatteryMonitor batteryMonitor;
+    private final NetworkMonitor networkMonitor;
+    private final AppsMonitor appsMonitor;
 
     private StaticCpuSpec staticCpu;
     private String[] policyDirByCore;
@@ -84,6 +93,21 @@ final class SystemTelemetry {
         this.context = context.getApplicationContext();
         this.activityManager = (ActivityManager) this.context.getSystemService(Context.ACTIVITY_SERVICE);
         this.powerManager = (PowerManager) this.context.getSystemService(Context.POWER_SERVICE);
+        this.batteryMonitor = new BatteryMonitor(this.context);
+        this.networkMonitor = new NetworkMonitor(this.context);
+        this.appsMonitor = new AppsMonitor(this.context);
+    }
+
+    void resetBatterySession() {
+        batteryMonitor.resetSession();
+    }
+
+    void resetNetworkSession() {
+        networkMonitor.resetSession();
+    }
+
+    AppsMonitor getAppsMonitor() {
+        return appsMonitor;
     }
 
     /**
@@ -221,14 +245,71 @@ final class SystemTelemetry {
         } catch (Throwable t) {
             thermal = new ThermalSnapshot(-1, Float.NaN, Float.NaN, "", Float.NaN, -1, false);
         }
+        BatterySnapshot battery;
+        try {
+            battery = batteryMonitor.sample();
+        } catch (Throwable t) {
+            battery = new BatterySnapshot(-1, false, false, 0, 0, 0, "", Float.NaN, -1,
+                Float.NaN, Float.NaN, Float.NaN, -1f, "", -1f, -1f, -1f, false, -1f,
+                0f, 0f, -1, 0L, "", -1, -1L, false, -1f);
+        }
+        NetworkSnapshot network;
+        try {
+            network = networkMonitor.sample();
+        } catch (Throwable t) {
+            network = new NetworkSnapshot(false, false, false, false, false, "Offline",
+                0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0L, 0L, -1L, -1L, -1L, -1L, -1L, -1L,
+                -1L, -1L, -1L, -1L, -1, -1, Integer.MIN_VALUE, -1, -1, -1, -1, "",
+                "", "", "", -1);
+        }
+        ProcessSelfSnapshot selfProcess;
+        try {
+            selfProcess = sampleSelfProcess(ram, network);
+        } catch (Throwable t) {
+            selfProcess = new ProcessSelfSnapshot(Process.myPid(), Process.myUid(),
+                1, -1, ram.appJavaUsedBytes, ram.appJavaMaxBytes, ram.appNativeAllocBytes,
+                network.ownAppRxBytes, network.ownAppTxBytes);
+        }
         DeviceSnapshot device;
         try {
             device = sampleDevice();
         } catch (Throwable t) {
             device = new DeviceSnapshot(safeStr(Build.MODEL), safeStr(Build.VERSION.RELEASE),
-                Build.VERSION.SDK_INT, "", "", 0L, 0L, 0L);
+                Build.VERSION.SDK_INT, "", "", 0L, 0L, 0L, 0L, 0L, "", 0, 0f, 0);
         }
-        return new TelemetrySnapshot(spec, cpu, ram, thermal, device);
+        return new TelemetrySnapshot(spec, cpu, ram, thermal, battery, network, selfProcess, device);
+    }
+
+    private ProcessSelfSnapshot sampleSelfProcess(RamSnapshot ram, NetworkSnapshot net) {
+        int threads = 1;
+        try {
+            ThreadGroup tg = Thread.currentThread().getThreadGroup();
+            if (tg != null) {
+                while (tg.getParent() != null) tg = tg.getParent();
+                threads = Math.max(1, tg.activeCount());
+            } else {
+                threads = Math.max(1, Thread.activeCount());
+            }
+        } catch (Throwable ignored) {
+        }
+        int openFds = -1;
+        try {
+            File fdDir = new File("/proc/self/fd");
+            String[] list = fdDir.list();
+            if (list != null) openFds = list.length;
+        } catch (Throwable ignored) {
+        }
+        return new ProcessSelfSnapshot(
+            Process.myPid(),
+            Process.myUid(),
+            threads,
+            openFds,
+            ram.appJavaUsedBytes,
+            ram.appJavaMaxBytes,
+            ram.appNativeAllocBytes,
+            net.ownAppRxBytes,
+            net.ownAppTxBytes
+        );
     }
 
     private CpuSnapshot sampleCpu(StaticCpuSpec spec) {
@@ -653,6 +734,42 @@ final class SystemTelemetry {
         } catch (Throwable ignored) {
         }
 
+        long sysTotal = 0;
+        long sysFree = 0;
+        try {
+            File rootDir = Environment.getRootDirectory();
+            StatFs sf = new StatFs(rootDir.getPath());
+            sysTotal = sf.getTotalBytes();
+            sysFree = sf.getAvailableBytes();
+        } catch (Throwable ignored) {
+        }
+
+        String displayRes = "";
+        int displayDpi = 0;
+        float displayHz = 0f;
+        try {
+            DisplayMetrics dm = context.getResources().getDisplayMetrics();
+            displayDpi = dm.densityDpi;
+            WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+            if (wm != null) {
+                @SuppressWarnings("deprecation")
+                Display d = wm.getDefaultDisplay();
+                if (d != null) {
+                    DisplayMetrics real = new DisplayMetrics();
+                    @SuppressWarnings("deprecation")
+                    boolean ok = tryGetRealMetrics(d, real);
+                    if (ok && real.widthPixels > 0 && real.heightPixels > 0) {
+                        displayRes = real.widthPixels + " × " + real.heightPixels;
+                        displayDpi = real.densityDpi;
+                    } else if (dm.widthPixels > 0 && dm.heightPixels > 0) {
+                        displayRes = dm.widthPixels + " × " + dm.heightPixels;
+                    }
+                    displayHz = d.getRefreshRate();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+
         return new DeviceSnapshot(
             name,
             safeStr(Build.VERSION.RELEASE),
@@ -661,8 +778,24 @@ final class SystemTelemetry {
             kernel,
             SystemClock.elapsedRealtime(),
             storageTotal,
-            storageFree
+            storageFree,
+            sysTotal,
+            sysFree,
+            displayRes,
+            displayDpi,
+            displayHz,
+            appsMonitor.getCachedLauncherCount()
         );
+    }
+
+    @SuppressWarnings("deprecation")
+    private static boolean tryGetRealMetrics(Display d, DisplayMetrics out) {
+        try {
+            d.getRealMetrics(out);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private int detectCoreCount() {
@@ -1001,6 +1134,45 @@ final class SystemTelemetry {
         if (days > 0) return String.format(Locale.US, "%dd %dh %dm", days, hrs, mins);
         if (hrs > 0) return String.format(Locale.US, "%dh %dm %ds", hrs, mins, rem);
         return String.format(Locale.US, "%dm %ds", mins, rem);
+    }
+
+    static String formatDurationShort(long ms) {
+        if (ms < 0) return "--";
+        long sec = ms / 1000L;
+        long hrs = sec / 3600L;
+        long mins = (sec % 3600L) / 60L;
+        long rem = sec % 60L;
+        if (hrs > 0) return String.format(Locale.US, "%dh %dm", hrs, mins);
+        if (mins > 0) return String.format(Locale.US, "%dm %ds", mins, rem);
+        return String.format(Locale.US, "%ds", rem);
+    }
+
+    static String formatDataBytes(long bytes) {
+        if (bytes < 0) return "--";
+        if (bytes >= 1024L * 1024L * 1024L) {
+            return String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0));
+        }
+        if (bytes >= 1024L * 1024L) {
+            return String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0));
+        }
+        if (bytes >= 1024L) {
+            return String.format(Locale.US, "%.0f KB", bytes / 1024.0);
+        }
+        return bytes + " B";
+    }
+
+    static String formatMah(float mah) {
+        if (mah < 0f || Float.isNaN(mah)) return "--";
+        if (mah >= 100f) return String.format(Locale.US, "%.0f mAh", mah);
+        if (mah >= 10f) return String.format(Locale.US, "%.1f mAh", mah);
+        return String.format(Locale.US, "%.2f mAh", mah);
+    }
+
+    static String formatCount(long count) {
+        if (count < 0) return "--";
+        if (count >= 1_000_000L) return String.format(Locale.US, "%.2fM", count / 1_000_000.0);
+        if (count >= 1_000L) return String.format(Locale.US, "%.1fK", count / 1_000.0);
+        return String.valueOf(count);
     }
 
     private static final class Api31Soc {
